@@ -2,22 +2,24 @@
 
 ## Threat model
 
-`github.com/Trysac/sk058-ai-usage-policy-provenance` is a pure library without I/O. The main risks are:
+`github.com/Trysac/sk058-ai-usage-policy-provenance` is a file-only tool with no network access and no environment reads. It does not execute the code it analyses.
 
-- **Supply chain**: a compromised dependency or CI action. Mitigation: standard library only,
-  `go.sum` verification, `govulncheck` in the local gates, Dependabot weekly updates, actions
-  pinned by commit SHA, minimal workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: disabled TLS verification, weak crypto, command injection. Mitigation: a
-  `security` gate (gosec, high severity fails, `#nosec` ignored); fix the code instead of silencing
-  it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and return
-  explicit errors; never use `unsafe` or `os/exec` with untrusted data.
+Defended:
 
-## Publishing
+- **Network access**: the tool makes no network calls.
+- **Environment**: the tool does not read environment variables.
+- **Code execution**: analysed files are read as text and never executed.
+- **Non-determinism**: output is ordered and byte-identical across runs on the same input.
+- **Untrusted input**: invalid flags, missing files and invalid YAML produce a usage error (exit code 2) instead of undefined behaviour.
+- **Dependencies**: the module uses the standard library only.
 
-Releases are git tags served through the Go module proxy and checksum database. No registry token
-is stored in the repository.
+Not defended:
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+- **Detection accuracy**: the checks are heuristic keyword checks. They can miss a policy or report a missing one that exists in another form. A human must review the policy content.
+- **Provenance**: the tool does not detect AI-generated code. It checks only that a convention is written down.
+- **Legal content**: the generated policy is not legal advice and claims no obligation, certification or conformity.
+- **Insecure samples**: fixtures and examples that contain insecure code are inert data, never executed.
+
+## Reporting
+
+To report a vulnerability, open a private report with the repository maintainer.

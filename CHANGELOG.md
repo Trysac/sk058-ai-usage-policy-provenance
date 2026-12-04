@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add the `aipolicy` CLI (`draft`, `check`, `rules`) with rules SK058-R01 to SK058-R07, JSON and Markdown output and exit codes 0/1/2, plus the Lite and PRO agent skills with a parity-tested shell checker.
 - Initial project structure from the factory utility template.

@@ -1,55 +1,59 @@
 # ai-usage-policy-provenance
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/Trysac/sk058-ai-usage-policy-provenance.svg)](https://pkg.go.dev/github.com/Trysac/sk058-ai-usage-policy-provenance)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk058-ai-usage-policy-provenance/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk058-ai-usage-policy-provenance/actions/workflows/ci.yml)
+Drafts a team AI usage policy and a provenance convention for AI-generated code (commit trailers, PR labels, review rules), and checks a repository against it. File-only, no network, no environment reads.
 
-Draft a team AI usage policy and a provenance convention for AI-generated code (commit trailers, PR labels, review rules), and check a repo against it. File-only, no network
+Not legal advice. Regulation last verified: 2026-12-03 (re-check before each delivery). The generated policy is an internal team policy: it claims no legal obligation, certification or conformity, and a human must review it.
 
 ## Problem
 
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Teams need a written policy on AI assistant use, and it is often never written. The tool produces a draft that states what is allowed, which data must not be sent to an assistant, how AI-generated code is reviewed, and how it is traced.
 
 ## Install
 
 ```sh
-go get github.com/Trysac/sk058-ai-usage-policy-provenance
+go install github.com/Trysac/sk058-ai-usage-policy-provenance/cmd/aipolicy@latest
 ```
 
-Requires Go 1.23 or newer. No dependencies outside the standard library.
+The same command is also built as `cmd/ai-usage-policy-provenance`. The free Lite skill in `skill/ai-usage-policy-provenance/` runs with POSIX `sh` and `awk` only, without building anything.
 
 ## Usage
 
-```go
-package main
-
-import (
-	"errors"
-	"fmt"
-
-	"github.com/Trysac/sk058-ai-usage-policy-provenance"
-)
-
-func main() {
-	// Normalize trims surrounding whitespace and lower-cases the text.
-	out, _ := aiusagepolicyprovenance.Normalize("  Hello World ")
-	fmt.Println(out) // -> "hello world"
-
-	// Blank input is rejected explicitly instead of returning an empty string.
-	if _, err := aiusagepolicyprovenance.Normalize("   "); errors.Is(err, aiusagepolicyprovenance.ErrBlank) {
-		fmt.Println("rejected:", err)
-	}
-}
+```sh
+printf 'team: Acme\nowner: Jane Doe\n' > ai-policy.yaml
+aipolicy draft ai-policy.yaml > docs/ai-policy.md
+aipolicy check . --format md
 ```
 
-## Documentation
+In a repository with no policy, `aipolicy check . --format md` prints a report whose first finding is:
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+```
+- `ai-policy.yaml:1` **SK058-R01** no AI usage policy found; expected one of ai-policy.yaml, ai-policy.yml, docs/ai-policy.md, docs/ai-policy.yaml
+```
+
+Commands: `draft <file> [--format md|json]`, `check <dir> [--format json|md]`, `rules`. Details in `docs/usage.md`; rule explanations in `docs/rules.md`.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | no findings |
+| 1 | findings reported |
+| 2 | usage error (bad flag, missing file, invalid YAML) |
+
+## Rules
+
+SK058-R01 no policy, R02 no prohibited data list, R03 no human review rule, R04 no provenance convention, R05 PR template without AI usage field, R06 no owner, R07 no valid review date.
+
+Checks are heuristic keyword checks. A human must review the policy content.
+
+## Why not u078-docs-standard-check
+
+u078-docs-standard-check verifies that required documentation files exist, but not their content. This tool checks the content of an AI usage policy and its provenance rules.
+
+## Security
+
+See [docs/SECURITY.md](docs/SECURITY.md) for the threat model and its limits.
 
 ## License
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+MIT.

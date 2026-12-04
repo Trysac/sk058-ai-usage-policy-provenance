@@ -3,32 +3,18 @@
 ## Running
 
 ```sh
-go test -cover .          # tests with coverage summary
-go run ./scripts/check    # every gate, as CI and the factory run it
+go test -cover ./...      # unit and end-to-end tests with coverage summary
 ```
 
 ## Policy
 
-- Statement coverage of the library (every package except `scripts/`) must stay at or above 80 %;
-  the gate fails below it.
-- Tests live in package `aiusagepolicyprovenance_test` and exercise the public API only. They assert every
-  observable effect: return values, returned errors (`errors.Is`) and their messages.
-- Prefer table-driven tests with `t.Run` subtests; document usage with runnable `Example`
-  functions, which `go test` verifies through their `// Output:` comments.
-- The race detector runs whenever cgo and a C compiler are available (always in Linux CI); the
-  gate prints why when it has to run without it.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance on small
-  fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Start the file with `//go:build conformance`; `scripts/check` adds `-tags=conformance` only in CI
-  (unless `FABRICA_CI=1`). The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are installed
-  by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tagged tests skip cleanly when their tool is missing.
+- Every rule (SK058-R01 to SK058-R07) has at least one positive fixture case, which must produce the finding, and one negative fixture case, which must not.
+- Unit tests cover the library. End-to-end tests run the CLI against fixture repositories.
+- Fixtures are written to temporary directories by the tests. They are not committed as build or tool configuration files. Insecure or vulnerable samples are inert data and are never executed.
+- Output is byte-identical across repeated runs on the same input. Tests check this.
+- The Lite scripts in `skill/ai-usage-policy-provenance/scripts/` are checked for parity with the CLI rules.
+- Tests are deterministic: no network, no environment reads, no dependence on test order.
 
 ## Layout
 
-`<file>_test.go` sits next to the file it tests. Fixtures and golden files go in `testdata/`.
+`<file>_test.go` sits next to the file it tests. Fixtures are generated in temporary directories during the tests.
