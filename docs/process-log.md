@@ -67,6 +67,7 @@ Written by the factory from its own ledger.
 - **Docs and format:** one test checks that `docs/usage.md` and `docs/rules.md` exist and aren't empty, and runs `rules --format md`.
 - **Skill and pro paths:** the other test checks that the Lit
 - 2026-12-04T00:00:53+00:00 testing -> ready: all gates passed
+- 2026-12-04T00:00:53+00:00 ready -> pr_open
 - Last error: open audit findings (major): audit left open major logic findings; not published, retried at the end of the run with the findings
 
 ## Decisions
@@ -78,4 +79,10 @@ Written by the factory from its own ledger.
 
 - Fix rounds: 1
 - Attempts: 1
-- State at writing: ready
+- State at writing: pr_open
+
+## Hand fix
+
+- Cause: held for open major audit findings of an earlier generation (Lite R06 accepted a TBD owner, Lite R05 lacked the word boundary and scanned the whole tree, Lite R07 did not validate the date). The regenerated Lite script already uses owner.awk and review.awk, the same six template paths as the CLI and the same regex; a parity test (script_test.go) runs the script against the CLI for every rule case.
+- Fix: verified the findings against the final code, dropped GitHub Actions, regenerated this log. No source change was needed.
+- Minutes: about 15.
