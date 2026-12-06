@@ -1,6 +1,8 @@
 ---
 name: ai-usage-policy-provenance
 description: "Draft a team AI usage policy and a provenance convention for AI-generated code (commit trailers, PR labels, review rules), and check a repo against it. File-only, no network. Use when writing a team AI usage policy or deciding how to trace AI-generated code."
+metadata:
+  version: "1.0.0"
 ---
 
 # AI usage policy and provenance (Lite)
@@ -14,6 +16,14 @@ Not legal advice. Regulation last verified: 2026-12-03 (re-check before each del
 - "What data must not go to an assistant?"
 - "Review rule for PRs that used AI."
 - A repo has `ai-policy.yaml` or `docs/ai-policy.md`.
+
+## When NOT to use
+
+- Detecting AI-generated code without trailers or labels: the check reads declared provenance and cannot infer authorship.
+- Security permissions of the coding agent: use agent-config-audit.
+- AI management system evidence for an auditor: use iso42001-evidence-pack.
+- Reviewing the quality of generated tests: use ai-test-reviewer.
+- Enforcing the policy in CI: the skill drafts rules and checks a repo; wiring it into a pipeline is a separate change.
 
 ## Agent flow
 
