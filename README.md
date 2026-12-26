@@ -16,6 +16,10 @@ go install github.com/Trysac/sk058-ai-usage-policy-provenance/cmd/aipolicy@lates
 
 The same command is also built as `cmd/ai-usage-policy-provenance`. The free Lite skill in `skill/ai-usage-policy-provenance/` runs with POSIX `sh` and `awk` only, without building anything.
 
+## Use it in an agent
+
+To use it in an agent, copy the folder `skill/ai-usage-policy-provenance/` to where it looks for skills (Claude Code: `~/.claude/skills/`), start a new session and ask for the task ("Write the team AI usage policy.") or call `/ai-usage-policy-provenance`.
+
 ## Usage
 
 ```sh
